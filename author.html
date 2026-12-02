@@ -6,7 +6,6 @@
   <title>Author Quotes, Meanings &amp; Key Takeaways — quotlly.com</title>
   <meta name="description" content="Explore quotes with multi-paragraph meanings, key takeaways, mood filters, book links, and shareable cards on quotlly.com.">
   <link rel="stylesheet" href="./assets/css/style.css">
-  <!-- Google Analytics 4 (GA4): Either set QUOTLLY_GA_ID in assets/js/analytics.js OR paste your direct gtag.js snippet below -->
   <script src="./assets/js/analytics.js"></script>
 </head>
 <body data-page="author">
@@ -40,38 +39,40 @@
             <div id="author-avatar-slot"></div>
             <div>
               <h1 id="author-name">Loading Author...</h1>
-              <div class="author-badges" style="margin-top:6px;">
-                <span class="meta-pill" id="author-role" hidden></span>
+              <p class="author-role" id="author-role" hidden></p>
+              <div class="author-meta-row">
                 <span class="meta-pill" id="author-birth" hidden></span>
                 <span class="meta-pill" id="author-quote-count"></span>
               </div>
             </div>
           </div>
-          <div id="author-intro" class="author-intro"></div>
+          <div id="author-intro" class="author-bio"></div>
         </section>
 
-        <section class="panel" aria-label="Search quotes and authors">
+        <section class="panel" aria-label="Search quotes on this page or jump to another author">
           <h2 class="side-title">Search</h2>
-          <div class="side-search-block">
-            <div class="search-wrap">
-              <input type="search" id="quote-keyword-search" placeholder="Filter quotes on this page..." autocomplete="off" aria-label="Filter quotes on this page by keyword">
-            </div>
-            <div class="search-wrap">
-              <input type="search" id="author-search" placeholder="Search or jump to an author..." autocomplete="off" aria-label="Search and jump to another author">
-              <div id="search-results" class="search-results" hidden></div>
-            </div>
+          <div class="search-wrap" style="margin-bottom:8px;">
+            <input type="search" id="quote-keyword-search" placeholder="Filter quotes by this author..." autocomplete="off">
+          </div>
+          <div class="search-wrap">
+            <input type="search" id="author-search" placeholder="Jump to any author..." autocomplete="off">
+            <div id="search-results" class="search-results" hidden></div>
           </div>
         </section>
 
-        <section class="panel" aria-label="Filter quotes">
+        <section class="panel" aria-label="Filter quotes by mood and length">
           <div class="section-head" style="margin-bottom:8px;">
             <h2 class="side-title" style="margin:0;">Filter Quotes</h2>
-            <span class="muted-tag" id="filtered-count-label"></span>
+            <span id="filtered-count-label" class="muted-tag"></span>
           </div>
-          <div class="filter-group-stack">
-            <div id="mood-filters" class="chip-group"></div>
-            <div class="chip-group">
-              <button type="button" class="chip active" data-length="all">All Lengths</button>
+          <div class="filter-group">
+            <span class="filter-label">Mood</span>
+            <div id="mood-filters" class="chip-row"></div>
+          </div>
+          <div class="filter-group" style="margin-top:10px;">
+            <span class="filter-label">Length</span>
+            <div id="length-filters" class="chip-row">
+              <button type="button" class="chip active" data-length="all">All</button>
               <button type="button" class="chip" data-length="short">Short</button>
               <button type="button" class="chip" data-length="medium">Medium</button>
               <button type="button" class="chip" data-length="long">Long</button>
@@ -79,79 +80,34 @@
           </div>
         </section>
 
-        <section id="author-books-section" class="panel" hidden aria-label="Books by this author">
+        <section class="panel" id="author-books-section" hidden>
           <h2 class="side-title">Books &amp; Essential Works</h2>
           <div id="author-books-list" class="books-list"></div>
-          <p class="affiliate-note">Disclosure: Book links may include affiliate tags; purchases support quotlly.com at no extra cost to you.</p>
         </section>
 
-        <section id="related-authors-section" class="panel" hidden>
-          <h2 class="side-title">Related Authors</h2>
-          <div id="related-authors-grid" class="author-grid"></div>
+        <section class="panel" id="related-authors-section" hidden>
+          <h2 class="side-title">Related Voices</h2>
+          <div id="related-authors-grid" class="related-sidebar-list"></div>
         </section>
-
-        <div class="ad-slot ad-slot-sidebar" data-ad-slot="sidebar" aria-label="Advertisement">
-          <span class="ad-slot-label">Sponsored &middot; Ad Slot</span>
-          <!-- Replace .ad-house-card with your Google AdSense <ins class="adsbygoogle"> unit when approved -->
-          <div class="ad-house-card">
-            <div class="ad-house-copy">
-              <h3 class="ad-house-title">Distraction-Free Reading Mode</h3>
-              <p class="ad-house-desc">Use <strong>Focus</strong> in the top bar for pure reading, or adjust text size anytime with <strong>A- / A+</strong>.</p>
-            </div>
-            <a class="ad-house-cta" href="./index.html#az-index">Browse All Authors &rarr;</a>
-          </div>
-        </div>
       </aside>
 
       <div class="main-col">
-                <section id="quote-search-panel" class="panel" aria-label="Search quotes across all authors">
-          <div class="section-head">
-            <h2>Search Quotes</h2>
-            <span class="muted-tag" id="quote-search-status">Type a word, phrase, or topic</span>
-          </div>
-          <div class="search-wrap" style="margin-bottom:10px;">
-            <input type="search" id="quote-global-search" placeholder="Search quotes by keyword or topic (e.g., courage, patience, wisdom)..." autocomplete="off" aria-label="Search quotes by keyword or topic">
-          </div>
-          <div id="quote-search-moods" class="chip-group" style="margin-bottom:12px;">
-            <button type="button" class="chip active" data-qmood="all">All Moods</button>
-            <button type="button" class="chip" data-qmood="calm">Calm</button>
-            <button type="button" class="chip" data-qmood="determined">Determined</button>
-            <button type="button" class="chip" data-qmood="reflective">Reflective</button>
-            <button type="button" class="chip" data-qmood="uplifting">Uplifting</button>
-            <button type="button" class="chip" data-qmood="bold">Bold</button>
-            <button type="button" class="chip" data-qmood="wise">Wise</button>
-          </div>
-          <div id="quote-search-results" class="quotes-feed" hidden></div>
+        <section aria-label="Author quotes">
+          <div id="quotes-feed" class="quotes-feed"></div>
+          <div id="quotes-pagination" class="pagination-bar" hidden></div>
         </section>
-
-        <section id="quotes-feed" class="quotes-feed" aria-live="polite"></section>
-        <nav id="quotes-pagination" class="pagination-bar" aria-label="Quotes pagination" hidden></nav>
-
-        <div class="ad-slot ad-slot-banner" data-ad-slot="below-quotes" aria-label="Advertisement">
-          <div>
-            <span class="ad-slot-label">Literary Companion &middot; Ad Slot</span>
-            <!-- Replace .ad-house-card with a responsive horizontal Google AdSense <ins class="adsbygoogle"> unit -->
-            <div class="ad-house-card">
-              <div class="ad-house-copy">
-                <h3 class="ad-house-title">Discover More Thinkers, Poets &amp; Philosophers</h3>
-                <p class="ad-house-desc">Jump across 3,436 authors with plain-language meanings, key takeaways, and curated reading lists.</p>
-              </div>
-              <a class="ad-house-cta" href="./index.html#az-index">Open A–Z Index &rarr;</a>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>&copy; <span id="year"></span> quotlly.com</p>
+      <p>&copy; <span id="year"></span> quotlly.com — Quotations with meanings &amp; key takeaways.</p>
       <div class="footer-links">
         <a href="./about.html">About</a>
         <a href="./contact.html">Contact</a>
         <a href="./privacy.html">Privacy Policy</a>
-        <a href="./terms.html">Terms of Use</a>
+        <a href="./terms.html">Terms</a>
       </div>
     </div>
   </footer>
@@ -207,7 +163,7 @@
             <option value="minimal">Minimalist Clean</option>
           </select>
         </label>
-        <button type="button" class="btn-secondary" id="randomize-card-btn" title="Generate a fresh random background design &amp; palette">&#10024; Randomize Design</button>
+        <button type="button" class="btn-secondary" id="randomize-card-btn">&#10024; Randomize Design</button>
         <button type="button" class="btn-primary" id="download-card-btn">Download PNG</button>
       </div>
       <div class="canvas-wrap">

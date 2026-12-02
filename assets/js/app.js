@@ -276,7 +276,7 @@ function toggleSaveQuote(item) {
   if (idx >= 0) current.splice(idx, 1);
   else current.unshift(item);
   setSavedQuotes(current);
-  initGlobalQuoteSearch(indexList);
+  updateCountsUI();
   renderCollectionSections();
 }
 
@@ -286,7 +286,7 @@ function toggleLoveQuote(item) {
   if (idx >= 0) current.splice(idx, 1);
   else current.unshift(item);
   setLovedQuotes(current);
-  initGlobalQuoteSearch(indexList);
+  updateCountsUI();
   renderCollectionSections();
 }
 
@@ -1025,7 +1025,6 @@ async function initHomePage() {
   if (totalEl) totalEl.textContent = `${indexList.length.toLocaleString()} Authors · ${totalQuotes.toLocaleString()} Quotes`;
 
   bindAuthorAutocomplete(indexList);
-  initGlobalQuoteSearch(indexList);
 
   const mmdd = getTodayMonthDay();
   const bornToday = indexList.filter(a => typeof a.birth_date === "string" && a.birth_date.slice(5) === mmdd);
@@ -1081,7 +1080,6 @@ async function initHomePage() {
     renderLetter("A");
   }
 
-  initGlobalQuoteSearch(indexList);
   renderCollectionSections();
   document.getElementById("clear-loved-btn")?.addEventListener("click", () => { setLovedQuotes([]); renderCollectionSections(); });
   document.getElementById("clear-saved-btn")?.addEventListener("click", () => { setSavedQuotes([]); renderCollectionSections(); });
@@ -1125,9 +1123,11 @@ async function initAuthorPage() {
   }
 
   const birthEl = document.getElementById("author-birth");
-  const formattedBirth = formatBirthDate(author.birth_date);
-  if (formattedBirth && birthEl) {
-    birthEl.textContent = `Born: ${formattedBirth}`;
+  const idxEntry = Array.isArray(window.__QUOTLLY_INDEX__) ? window.__QUOTLLY_INDEX__.find(x => x.slug === author.slug) : null;
+  const rawBirth = author.birth_date || idxEntry?.birth_date || "";
+  const formattedBirth = formatBirthDate(rawBirth);
+  if (birthEl) {
+    birthEl.textContent = formattedBirth ? `Born: ${formattedBirth}` : (rawBirth ? `Born: ${rawBirth}` : "Born: Date not listed");
     birthEl.hidden = false;
   }
 
@@ -1178,6 +1178,7 @@ async function initAuthorPage() {
 
   let indexList = [];
   try { indexList = await fetchJSON("data/authors-index.json"); } catch (_) {}
+  if (Array.isArray(indexList) && indexList.length) window.__QUOTLLY_INDEX__ = indexList;
   bindAuthorAutocomplete(indexList);
 
   const moodBar = document.getElementById("mood-filters");
@@ -1189,6 +1190,10 @@ async function initAuthorPage() {
 
   if (keywordInput) {
     keywordInput.addEventListener("input", () => {
+      activeKeyword = keywordInput.value.trim().toLowerCase();
+      renderFilteredQuotes(true);
+    });
+    keywordInput.addEventListener("search", () => {
       activeKeyword = keywordInput.value.trim().toLowerCase();
       renderFilteredQuotes(true);
     });
@@ -1231,7 +1236,14 @@ async function initAuthorPage() {
     const filtered = quotes.filter(q => {
       const mOk = activeMood === "all" || normalizeMoodSlug(q.mood) === activeMood;
       const lOk = activeLength === "all" || (q.length_tier || "medium") === activeLength;
-      const kOk = !activeKeyword || String(q.text || "").toLowerCase().includes(activeKeyword);
+      const qHaystack = [
+        q.text || "",
+        Array.isArray(q.meaning) ? q.meaning.join(" ") : (q.meaning || ""),
+        Array.isArray(q.key_takeaway) ? q.key_takeaway.join(" ") : (q.key_takeaway || ""),
+        Array.isArray(q.takeaway) ? q.takeaway.join(" ") : (q.takeaway || ""),
+        Array.isArray(q.tags) ? q.tags.join(" ") : ""
+      ].join(" ").toLowerCase();
+      const kOk = !activeKeyword || qHaystack.includes(activeKeyword);
       return mOk && lOk && kOk;
     });
 
@@ -1377,7 +1389,13 @@ function initGlobalQuoteSearch(indexList) {
             authorName: aName,
             authorSlug: slug,
             quote: q,
-            haystack: `${q.text || ""} ${aName} ${(q.tags || []).join(" ")}`.toLowerCase()
+            haystack: [
+              q.text || "",
+              aName,
+              Array.isArray(q.meaning) ? q.meaning.join(" ") : (q.meaning || ""),
+              Array.isArray(q.takeaway) ? q.takeaway.join(" ") : (q.takeaway || ""),
+              Array.isArray(q.tags) ? q.tags.join(" ") : ""
+            ].join(" ").toLowerCase()
           });
         }
       }
@@ -1423,6 +1441,10 @@ function initGlobalQuoteSearch(indexList) {
   input.addEventListener("input", () => {
     clearTimeout(timer);
     timer = setTimeout(runQuoteSearch, 120);
+  });
+  input.addEventListener("search", () => {
+    clearTimeout(timer);
+    runQuoteSearch();
   });
 
   if (moodBar) {
