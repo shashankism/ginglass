@@ -1,115 +1,231 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-E2PKHR6HYJ"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-E2PKHR6HYJ');
-  </script>
-  <title>Quotlly</title>
-  <link rel="icon" href="images/quotlly-favicon.png" type="image/x-icon">
-  <link rel="stylesheet" href="css/style-main.css">
-  <link rel="stylesheet" href="css/style-card.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>quotlly.com — Quotes, Meanings &amp; Key Takeaways</title>
+  <meta name="description" content="Explore 13,451 quotes across 3,436 authors with multi-paragraph meanings, key takeaways, mood filters, book links, and shareable quote cards on quotlly.com.">
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <!-- Google Analytics 4 (GA4): Either set QUOTLLY_GA_ID in assets/js/analytics.js OR paste your direct gtag.js snippet below -->
+  <script src="./assets/js/analytics.js"></script>
 </head>
+<body data-page="home">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./index.html">quotlly<span>.com</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./index.html#az-index">A–Z Authors</a>
+        <a href="./index.html#loved-section">Loved (<span id="loved-count">0</span>)</a>
+        <a href="./index.html#saved-section">Saved (<span id="saved-count">0</span>)</a>
+        <a href="./about.html">About</a>
+      </nav>
+      <div class="utility-controls">
+        <button type="button" class="btn-icon" id="font-dec" aria-label="Decrease text size">A-</button>
+        <button type="button" class="btn-icon" id="font-inc" aria-label="Increase text size">A+</button>
+        <button type="button" class="btn-icon" id="theme-toggle" aria-label="Toggle theme">Theme</button>
+      </div>
+    </div>
+  </header>
 
-<body>
+  <main class="container">
+    <section class="hero">
+      <div class="hero-top-row">
+        <h1>Timeless Quotes with Real Meaning &amp; Takeaways</h1>
+      </div>
+      <p class="hero-sub">Explore famous quotes with meanings, key takeaways and instant quote cards</p>
+    </section>
 
-  <header >
-  <a href="index.html"><img src="images/quotlly-logo.png" height="50px"></img></a>
-	</header>
+    <div class="two-col-layout">
+      <aside class="side-col" aria-label="Search and highlights">
+        <section class="panel">
+          <h2 class="side-title">Find an Author</h2>
+          <div class="search-wrap">
+            <input type="search" id="author-search" placeholder="Search authors by name..." autocomplete="off" aria-label="Search author by name">
+            <div id="search-results" class="search-results" hidden></div>
+          </div>
+        </section>
 
-  <main>
-    <h2>One-Stop Destination for Recommended Books</h2>
+        <section id="born-today-section" class="panel" hidden>
+          <div class="section-head">
+            <h2 class="side-title" id="born-today-title">Born Today</h2>
+            <span class="muted-tag" id="born-today-date"></span>
+          </div>
+          <div id="born-today-grid" class="spotlight-grid"></div>
+        </section>
+
+        <div class="ad-slot ad-slot-sidebar" data-ad-slot="sidebar" aria-label="Advertisement">
+          <span class="ad-slot-label">Sponsored &middot; Ad Slot</span>
+          <!-- Replace .ad-house-card with your Google AdSense <ins class="adsbygoogle"> unit when approved -->
+          <div class="ad-house-card">
+            <div class="ad-house-copy">
+              <h3 class="ad-house-title">Build Your Personal Commonplace Book</h3>
+              <p class="ad-house-desc">Tap &hearts; or Save on any quote card to keep your favorite ideas organized right in your browser.</p>
+            </div>
+            <a class="ad-house-cta" href="#az-index">Explore Authors &rarr;</a>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-col">
+        <section class="panel">
+          <div class="section-head">
+            <h2>Featured Quote</h2>
+            <button type="button" class="btn-secondary" id="surprise-quote-btn">Shuffle Wisdom</button>
+          </div>
+          <div id="qotd-container"></div>
+        </section>
+
+        <section id="quote-search-panel" class="panel" aria-label="Search quotes">
+          <div class="section-head">
+            <h2>Search Quotes</h2>
+            <span class="muted-tag" id="quote-search-status">Type a word, phrase, or topic</span>
+          </div>
+          <div class="search-wrap" style="margin-bottom:10px;">
+            <input type="search" id="quote-global-search" placeholder="Search quotes by keyword or topic (e.g., courage, patience, wisdom)..." autocomplete="off" aria-label="Search quotes by keyword or topic">
+          </div>
+          <div id="quote-search-moods" class="chip-group" style="margin-bottom:12px;">
+            <button type="button" class="chip active" data-qmood="all">All Moods</button>
+            <button type="button" class="chip" data-qmood="calm">Calm</button>
+            <button type="button" class="chip" data-qmood="determined">Determined</button>
+            <button type="button" class="chip" data-qmood="reflective">Reflective</button>
+            <button type="button" class="chip" data-qmood="uplifting">Uplifting</button>
+            <button type="button" class="chip" data-qmood="bold">Bold</button>
+            <button type="button" class="chip" data-qmood="wise">Wise</button>
+          </div>
+          <div id="quote-search-results" class="quotes-feed" hidden></div>
+        </section>
+
+        <section id="az-index" class="panel">
+          <div class="section-head">
+            <h2>Browse Authors A–Z</h2>
+            <span class="muted-tag" id="total-authors-count"></span>
+          </div>
+          <div id="az-letters" class="az-bar" role="navigation" aria-label="Alphabetical author index"></div>
+          <div id="az-author-list" class="author-grid"></div>
+        </section>
+
+        <section id="loved-section" class="panel" hidden>
+          <div class="section-head">
+            <h2>Quotes You Loved (&hearts;)</h2>
+            <button type="button" class="btn-ghost" id="clear-loved-btn">Clear Loved</button>
+          </div>
+          <div id="loved-quotes-list"></div>
+        </section>
+
+        <section id="saved-section" class="panel" hidden>
+          <div class="section-head">
+            <h2>Your Saved Quotes</h2>
+            <button type="button" class="btn-ghost" id="clear-saved-btn">Clear Saved</button>
+          </div>
+          <div id="saved-quotes-list"></div>
+        </section>
+
+        <div class="ad-slot ad-slot-banner" data-ad-slot="below-feed" aria-label="Advertisement">
+          <div>
+            <span class="ad-slot-label">Featured Spotlight &middot; Ad Slot</span>
+            <!-- Replace .ad-house-card with a responsive horizontal Google AdSense <ins class="adsbygoogle"> unit -->
+            <div class="ad-house-card">
+              <div class="ad-house-copy">
+                <h3 class="ad-house-title">Turn Any Quote into a 1:1 or 9:16 Shareable Card</h3>
+                <p class="ad-house-desc">Click <strong>Card</strong> on any quote to download high-resolution PNG graphics in Warm Paper, Midnight Ink, Sage, or Terracotta.</p>
+              </div>
+              <a class="ad-house-cta" href="#qotd-container">Try Quote Card Studio &uarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </main>
 
-  <div class="container">
-    <div class="grid">
-	  <a href="books/upsc.html">
-      <div class="card">
-	    
-        <h3>UPSC</h3>
-		<p>All India Services and the Central Civil Services</p>
-      </div></a>
-	  
-	  <a href="iit-jee.html">
-      <div class="card">
-	    
-        <h3>IIT-JEE</h3> 
-        <p>Engineering entrance for admission IITs</p>		
-      </div></a>
-<!--	  
-	   <a href="aieee.html">
-	   <div class="card">
-	    <p></p>
-        <h3>AIEEE</h3>
-      </div></a>
-	  
-	  <a href="neet.html">
-	  <div class="card">
-	    <p></p>
-        <h3>NEET</h3>    
-      </div></a>
-	  
-	  <a href="cat.html">
-	  <div class="card">
-	    <p></p>
-        <h3>CAT</h3>    
-      </div></a>
-	  
-	  <a href="gmat.html">
-	  <div class="card">
-	    <p></p>
-        <h3>GMAT</h3>      
-      </div></a>
-	  
-	  <a href="gre.html">
-	  <div class="card">
-	    <p></p>
-        <h3>GRE</h3>        
-      </div></a>
-	  
-	  <a href="gate.html">
-	  <div class="card">
-	    <p></p>
-        <h3>GATE</h3>        
-      </div></a>
-	  
-	  <a href="state-pcs.html">
-	  <div class="card">
-	    <p></p>	    
-        <h3>STATE PCS</h3>
-      </div></a>
-	  
-	  <a href="banking.html">
-	  <div class="card">
-	    <p></p>
-        <h3>BANKING</h3>
-      </div></a>
-	  
-	  <a href="railway.html">
-      <div class="card">
-	    <p></p>
-        <h3>RAILWAY</h3>
-      </div></a>
-	  
-	  <a href="defence.html">
-      <div class="card">
-	    <p></p>
-        <h3>DEFENCE</h3>       
-      </div></a>
--->      
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="year"></span> quotlly.com — Curated quotes, meanings, and literary context.</p>
+      <div class="footer-links">
+        <a href="./about.html">About</a>
+        <a href="./contact.html">Contact</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms of Use</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="card-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="card-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="card-modal-title">Quote Card Studio</h2>
+        <button type="button" class="btn-icon" id="close-modal-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-controls">
+        <label>Size:
+          <select id="card-ratio">
+            <option value="square">1:1 Square (1080&times;1080)</option>
+            <option value="portrait">4:5 Portrait (1080&times;1350)</option>
+            <option value="story">9:16 Story / Status (1080&times;1920)</option>
+            <option value="landscape">16:9 Wide / Banner (1920&times;1080)</option>
+          </select>
+        </label>
+        <label>Theme:
+          <select id="card-theme">
+            <option value="paper">Warm Paper</option>
+            <option value="midnight">Midnight Ink</option>
+            <option value="sage">Sage Editorial</option>
+            <option value="terracotta">Terracotta Gold</option>
+            <option value="royal">Royal Indigo</option>
+            <option value="rose">Blush Parchment</option>
+            <option value="obsidian">Obsidian Gold</option>
+          </select>
+        </label>
+        <label>Typography:
+          <select id="card-font">
+            <option value="serif">Classic Editorial Serif</option>
+            <option value="sans">Modern Clean Sans</option>
+            <option value="italic">Literary Italic Serif</option>
+          </select>
+        </label>
+        <label>Background Art:
+          <select id="card-bg-style">
+            <option value="auto">Auto Random Art</option>
+            <option value="orbs">Soft Aurora Orbs</option>
+            <option value="rings">Sacred Geometry Rings</option>
+            <option value="botanical">Botanical Leaf Waves</option>
+            <option value="grid">Architectural Lines</option>
+            <option value="constellation">Starlight Constellation</option>
+            <option value="sunburst">Editorial Sunburst</option>
+          </select>
+        </label>
+        <label>Frame:
+          <select id="card-frame">
+            <option value="double">Double Border</option>
+            <option value="corners">Corner Flourishes</option>
+            <option value="minimal">Minimalist Clean</option>
+          </select>
+        </label>
+        <button type="button" class="btn-secondary" id="randomize-card-btn" title="Generate a fresh random background design &amp; palette">&#10024; Randomize Design</button>
+        <button type="button" class="btn-primary" id="download-card-btn">Download PNG</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="quote-canvas"></canvas>
+      </div>
+      <div class="card-share-bar" aria-label="Share quote card">
+        <span class="card-share-label">Share Card:</span>
+        <div class="card-share-buttons">
+          <button type="button" class="btn-social" data-card-share="whatsapp">WhatsApp</button>
+          <button type="button" class="btn-social" data-card-share="facebook">Facebook</button>
+          <button type="button" class="btn-social" data-card-share="instagram">Instagram</button>
+          <button type="button" class="btn-social" data-card-share="x">X (Twitter)</button>
+          <button type="button" class="btn-social" data-card-share="pinterest">Pinterest</button>
+          <button type="button" class="btn-social" data-card-share="linkedin">LinkedIn</button>
+          <button type="button" class="btn-social" data-card-share="telegram">Telegram</button>
+          <button type="button" class="btn-social" data-card-share="copy-image">Copy Image</button>
+          <button type="button" class="btn-social" data-card-share="native">More / Share Image</button>
+        </div>
+        <p class="card-share-note" id="card-share-feedback">Tip: Use <strong>Share Image</strong> or <strong>Copy Image</strong> to attach the PNG directly on mobile &amp; Instagram, or pick a social platform to post with the quote link.</p>
+      </div>
     </div>
   </div>
 
-  <footer>
-    &copy; 2025 Quotlly. All rights reserved.
-  </footer>
-
+  <script src="./assets/js/data-bundle.js"></script>
+  <script src="./assets/js/moods.js"></script>
+  <script src="./assets/js/app.js"></script>
 </body>
 </html>
