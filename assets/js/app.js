@@ -589,8 +589,8 @@ async function handleCardSocialShare(platform) {
         return;
       }
     } catch (_) {}
-    downloadActiveCardPNG();
-    setCardShareFeedback("Clipboard image copy isn't supported in this browser mode, so the PNG was downloaded instead.");
+    try { await navigator.clipboard.writeText(fullMessage); } catch (_) {}
+    setCardShareFeedback("Clipboard image copy isn't supported here—quote &amp; link copied instead. Use <strong>Download PNG</strong> above to save the image.");
     return;
   }
 
@@ -609,19 +609,21 @@ async function handleCardSocialShare(platform) {
           return;
         }
       }
-    } catch (_) {}
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        setCardShareFeedback("Share cancelled. Click <strong>Download PNG</strong> anytime to save the card image.");
+        return;
+      }
+    }
 
-    downloadActiveCardPNG();
     try { await navigator.clipboard.writeText(fullMessage); } catch (_) {}
     if (platform === "instagram") {
-      setCardShareFeedback("<strong>PNG downloaded &amp; caption copied!</strong> Upload the downloaded image directly to your Instagram Post, Story, or Reel.");
+      setCardShareFeedback("<strong>Caption copied!</strong> Click <strong>Download PNG</strong> above to save the image for your Instagram Post, Story, or Reel.");
     } else {
-      setCardShareFeedback("<strong>PNG downloaded &amp; quote copied!</strong> Attach the image in your preferred app.");
+      setCardShareFeedback("<strong>Quote &amp; link copied!</strong> Click <strong>Download PNG</strong> above to save the card image.");
     }
     return;
   }
-
-  downloadActiveCardPNG();
 
   const encodedText = encodeURIComponent(quoteText);
   const encodedFull = encodeURIComponent(fullMessage);
@@ -638,158 +640,8 @@ async function handleCardSocialShare(platform) {
 
   if (urls[platform]) {
     window.open(urls[platform], "_blank", "noopener,noreferrer");
-    setCardShareFeedback(`Opened <strong>${platform.charAt(0).toUpperCase() + platform.slice(1)}</strong> and downloaded your PNG card so you can attach it right away.`);
+    setCardShareFeedback(`Opened <strong>${platform.toUpperCase()}</strong> share with quote &amp; link. Use <strong>Download PNG</strong> above if you want the card image.`);
   }
-}
-
-function openCardModal(payload) {
-  activeCardPayload = payload;
-  activeCardSeed = Math.floor(Math.random() * 1000000);
-  const modal = document.getElementById("card-modal");
-  if (!modal) return;
-  modal.hidden = false;
-  setCardShareFeedback("Tip: Use <strong>Share Image</strong> or <strong>Copy Image</strong> to attach the PNG directly on mobile &amp; Instagram, or pick a social platform to post with the quote link.");
-  drawQuoteCanvas();
-}
-
-function getWrappedLines(ctx, text, maxWidth) {
-  const words = String(text).split(/\s+/);
-  const lines = [];
-  let line = "";
-  for (const word of words) {
-    const testLine = line ? `${line} ${word}` : word;
-    if (ctx.measureText(testLine).width > maxWidth && line) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = testLine;
-    }
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-
-function drawRoundedRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.lineTo(x + w - r, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-  ctx.lineTo(x + w, y + h - r);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  ctx.lineTo(x + r, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-  ctx.lineTo(x, y + r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.closePath();
-}
-
-function renderProceduralArt(ctx, width, height, pal, style, rng) {
-  const artStyles = ["orbs", "rings", "botanical", "grid", "constellation", "sunburst"];
-  const chosen = style === "auto" ? artStyles[Math.floor(rng() * artStyles.length)] : style;
-
-  ctx.save();
-  if (chosen === "orbs") {
-    for (let i = 0; i < 6; i++) {
-      const cx = rng() * width;
-      const cy = rng() * height;
-      const rad = 160 + rng() * 340;
-      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, rad);
-      grad.addColorStop(0, pal.artStrong);
-      grad.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  } else if (chosen === "rings") {
-    ctx.strokeStyle = pal.artStroke;
-    for (let i = 0; i < 9; i++) {
-      const cx = (rng() < 0.5 ? rng() * 0.25 : 0.75 + rng() * 0.25) * width;
-      const cy = rng() * height;
-      const baseR = 90 + rng() * 240;
-      ctx.lineWidth = 1.5 + rng() * 2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, baseR, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(cx, cy, baseR + 28, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-  } else if (chosen === "botanical") {
-    ctx.fillStyle = pal.artStrong;
-    for (let i = 0; i < 14; i++) {
-      const lx = rng() * width;
-      const ly = rng() * height;
-      const angle = rng() * Math.PI * 2;
-      const len = 70 + rng() * 140;
-      ctx.save();
-      ctx.translate(lx, ly);
-      ctx.rotate(angle);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(len * 0.5, -len * 0.34, len, 0);
-      ctx.quadraticCurveTo(len * 0.5, len * 0.34, 0, 0);
-      ctx.fill();
-      ctx.restore();
-    }
-  } else if (chosen === "grid") {
-    ctx.strokeStyle = pal.artStroke;
-    ctx.lineWidth = 1.5;
-    const step = 64 + Math.floor(rng() * 48);
-    const offset = rng() * step;
-    for (let x = offset; x < width; x += step) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, height);
-      ctx.stroke();
-    }
-    for (let y = offset; y < height; y += step) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-      ctx.stroke();
-    }
-  } else if (chosen === "constellation") {
-    const pts = [];
-    for (let i = 0; i < 24; i++) {
-      pts.push({ x: rng() * width, y: rng() * height, r: 2.5 + rng() * 4.5 });
-    }
-    ctx.strokeStyle = pal.artStroke;
-    ctx.lineWidth = 1.4;
-    for (let i = 0; i < pts.length; i++) {
-      for (let j = i + 1; j < pts.length; j++) {
-        const dx = pts[i].x - pts[j].x;
-        const dy = pts[i].y - pts[j].y;
-        if (Math.hypot(dx, dy) < 280) {
-          ctx.beginPath();
-          ctx.moveTo(pts[i].x, pts[i].y);
-          ctx.lineTo(pts[j].x, pts[j].y);
-          ctx.stroke();
-        }
-      }
-    }
-    ctx.fillStyle = pal.artStrong;
-    pts.forEach(p => {
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  } else if (chosen === "sunburst") {
-    const ox = rng() < 0.5 ? 0 : width;
-    const oy = rng() < 0.5 ? 0 : height;
-    ctx.strokeStyle = pal.artStroke;
-    ctx.lineWidth = 2;
-    const rays = 28;
-    const maxR = Math.hypot(width, height);
-    for (let i = 0; i < rays; i++) {
-      const ang = (i / rays) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.moveTo(ox, oy);
-      ctx.lineTo(ox + Math.cos(ang) * maxR, oy + Math.sin(ang) * maxR);
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
 }
 
 function drawQuoteCanvas() {
