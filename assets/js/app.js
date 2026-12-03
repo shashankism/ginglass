@@ -516,6 +516,16 @@ function mulberry32(seed) {
   };
 }
 
+function openCardModal(payload) {
+  const modal = document.getElementById("card-modal");
+  if (!modal || !payload) return;
+  activeCardPayload = payload;
+  activeCardSeed = Math.floor(Math.random() * 1000000);
+  setCardShareFeedback("Tip: Use <strong>Share Image</strong> or <strong>Copy Image</strong> to attach the PNG directly on mobile &amp; Instagram, or pick a social platform to post with the quote link.");
+  modal.hidden = false;
+  drawQuoteCanvas();
+}
+
 function initCardModal() {
   const modal = document.getElementById("card-modal");
   if (!modal) return;
@@ -642,6 +652,154 @@ async function handleCardSocialShare(platform) {
     window.open(urls[platform], "_blank", "noopener,noreferrer");
     setCardShareFeedback(`Opened <strong>${platform.toUpperCase()}</strong> share with quote &amp; link. Use <strong>Download PNG</strong> above if you want the card image.`);
   }
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+function getWrappedLines(ctx, text, maxWidth) {
+  const paragraphs = String(text || "").split(/\n+/);
+  const allLines = [];
+  for (const para of paragraphs) {
+    const words = para.trim().split(/\s+/).filter(Boolean);
+    if (!words.length) continue;
+    let current = words[0];
+    for (let i = 1; i < words.length; i++) {
+      const testLine = current + " " + words[i];
+      if (ctx.measureText(testLine).width <= maxWidth) {
+        current = testLine;
+      } else {
+        allLines.push(current);
+        current = words[i];
+      }
+    }
+    allLines.push(current);
+  }
+  return allLines.length ? allLines : [String(text || "")];
+}
+
+function renderProceduralArt(ctx, width, height, pal, bgStyle, rng) {
+  const styles = ["orbs", "rings", "botanical", "grid", "constellation", "sunburst"];
+  const chosen = (!bgStyle || bgStyle === "auto")
+    ? styles[Math.floor(rng() * styles.length)]
+    : bgStyle;
+
+  ctx.save();
+  if (chosen === "orbs") {
+    for (let i = 0; i < 6; i++) {
+      const cx = rng() * width;
+      const cy = rng() * height;
+      const rad = (0.18 + rng() * 0.28) * Math.min(width, height);
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      grad.addColorStop(0, pal.artStrong);
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (chosen === "rings") {
+    const cx = width * (0.2 + rng() * 0.6);
+    const cy = height * (0.2 + rng() * 0.6);
+    ctx.strokeStyle = pal.artStroke;
+    ctx.lineWidth = 2.5;
+    for (let i = 1; i <= 8; i++) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, i * (Math.min(width, height) * 0.085), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else if (chosen === "botanical") {
+    ctx.strokeStyle = pal.artStroke;
+    ctx.fillStyle = pal.artStrong;
+    ctx.lineWidth = 2.5;
+    for (let s = 0; s < 4; s++) {
+      const startX = rng() * width;
+      const startY = height + 20;
+      const endX = startX + (rng() - 0.5) * 320;
+      const endY = height * (0.15 + rng() * 0.45);
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.quadraticCurveTo((startX + endX) / 2 + 80, (startY + endY) / 2, endX, endY);
+      ctx.stroke();
+      for (let k = 1; k <= 5; k++) {
+        const t = k / 6;
+        const lx = startX + (endX - startX) * t;
+        const ly = startY + (endY - startY) * t;
+        const dir = k % 2 === 0 ? 1 : -1;
+        ctx.beginPath();
+        ctx.ellipse(lx + dir * 24, ly, 26, 11, dir * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  } else if (chosen === "grid") {
+    ctx.strokeStyle = pal.artStroke;
+    ctx.lineWidth = 1.5;
+    const step = 72;
+    for (let x = step; x < width; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+      ctx.stroke();
+    }
+    for (let y = step; y < height; y += step) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
+  } else if (chosen === "constellation") {
+    const pts = [];
+    for (let i = 0; i < 18; i++) {
+      pts.push({ x: rng() * width, y: rng() * height });
+    }
+    ctx.strokeStyle = pal.artStroke;
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        const dx = pts[i].x - pts[j].x;
+        const dy = pts[i].y - pts[j].y;
+        if (Math.hypot(dx, dy) < 280) {
+          ctx.beginPath();
+          ctx.moveTo(pts[i].x, pts[i].y);
+          ctx.lineTo(pts[j].x, pts[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.fillStyle = pal.artStrong;
+    for (const p of pts) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (chosen === "sunburst") {
+    const cx = width / 2;
+    const cy = height * 0.14;
+    const maxR = Math.hypot(width, height);
+    ctx.strokeStyle = pal.artStroke;
+    ctx.lineWidth = 2;
+    const rays = 24;
+    for (let i = 0; i < rays; i++) {
+      const ang = (i / rays) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 function drawQuoteCanvas() {
@@ -877,6 +1035,7 @@ async function initHomePage() {
   if (totalEl) totalEl.textContent = `${indexList.length.toLocaleString()} Authors · ${totalQuotes.toLocaleString()} Quotes`;
 
   bindAuthorAutocomplete(indexList);
+  initGlobalQuoteSearch(indexList);
 
   const mmdd = getTodayMonthDay();
   const bornToday = indexList.filter(a => typeof a.birth_date === "string" && a.birth_date.slice(5) === mmdd);
@@ -941,31 +1100,69 @@ async function initAuthorPage() {
   const params = new URLSearchParams(window.location.search);
   const voiceParam = params.get("voice") || params.get("author") || params.get("slug");
   const slug = (voiceParam || document.body.dataset.authorSlug || "").trim().toLowerCase();
-  if (!slug) return;
+  const feedElEarly = document.getElementById("quotes-feed");
+  if (!slug) {
+    document.getElementById("author-name").textContent = "Author Not Specified";
+    if (feedElEarly) feedElEarly.innerHTML = `<p class="muted-tag">No author selected. <a href="./index.html#az-index">Browse all authors &rarr;</a></p>`;
+    return;
+  }
 
   let shard;
   try {
     shard = await fetchJSON(`data/${getShardForSlug(slug)}.json`);
   } catch (_) {
+    document.getElementById("author-name").textContent = "Unable to Load Author";
+    if (feedElEarly) feedElEarly.innerHTML = `<p class="muted-tag">Could not load author data. Make sure <code>data/</code> (or <code>tools/data-bundle.js</code> locally) is available, or <a href="./index.html">return home</a>.</p>`;
     return;
   }
 
   const author = shard?.[slug];
-  if (!author) return;
+  if (!author) {
+    document.getElementById("author-name").textContent = "Author Not Found";
+    if (feedElEarly) feedElEarly.innerHTML = `<p class="muted-tag">We couldn't find that author profile. <a href="./index.html#az-index">Browse all authors &rarr;</a></p>`;
+    return;
+  }
+
+  const quotes = Array.isArray(author.quotes) ? author.quotes : [];
 
   document.getElementById("crumb-name").textContent = author.name;
   document.getElementById("author-name").textContent = author.name;
+  const mobileTitleEl = document.getElementById("mobile-author-title");
+  if (mobileTitleEl) mobileTitleEl.textContent = author.name;
+  const mobileSubEl = document.getElementById("mobile-author-subtitle");
+  if (mobileSubEl) mobileSubEl.textContent = `${quotes.length} ${quotes.length === 1 ? "Quote" : "Quotes"}`;
+
+  const mobileToggleBtn = document.getElementById("mobile-filter-toggle");
+  const sideColEl = document.querySelector(".side-col");
+  if (mobileToggleBtn && sideColEl) {
+    mobileToggleBtn.addEventListener("click", () => {
+      const isOpen = sideColEl.classList.toggle("mobile-tools-open");
+      mobileToggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      mobileToggleBtn.innerHTML = isOpen ? "&times; Hide Search &amp; Filters" : "&#128269; Search &amp; Filters";
+      if (isOpen) {
+        const searchPanel = document.getElementById("author-search-panel");
+        searchPanel?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        document.getElementById("quote-keyword-search")?.focus({ preventScroll: true });
+      }
+    });
+  }
   document.getElementById("author-avatar-slot").innerHTML = renderAuthorPortraitSVG(author.name, author.slug, 84);
 
   if (window.location.pathname.endsWith("author.html")) {
     document.title = `${author.name} Quotes, Meanings & Takeaways — quotlly.com`;
-    let robotsMeta = document.querySelector('meta[name="robots"]');
-    if (!robotsMeta) {
-      robotsMeta = document.createElement("meta");
-      robotsMeta.name = "robots";
-      document.head.appendChild(robotsMeta);
+    const canonicalUrl = `https://quotlly.com/author.html?author=${encodeURIComponent(author.slug)}`;
+    let canonicalLink = document.querySelector('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement("link");
+      canonicalLink.rel = "canonical";
+      document.head.appendChild(canonicalLink);
     }
-    robotsMeta.content = "noindex, follow";
+    canonicalLink.href = canonicalUrl;
+
+    let metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.content = `Read ${quotes.length} curated ${author.name} quotes with multi-paragraph meanings, practical key takeaways, and downloadable quote cards on quotlly.com.`;
+    }
   }
 
   const roleEl = document.getElementById("author-role");
@@ -982,8 +1179,6 @@ async function initAuthorPage() {
     birthEl.textContent = formattedBirth ? `Born: ${formattedBirth}` : (rawBirth ? `Born: ${rawBirth}` : "Born: Date not listed");
     birthEl.hidden = false;
   }
-
-  const quotes = Array.isArray(author.quotes) ? author.quotes : [];
   const countEl = document.getElementById("author-quote-count");
   if (countEl) countEl.textContent = `${quotes.length} ${quotes.length === 1 ? "Quote" : "Quotes"}`;
 

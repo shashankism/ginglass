@@ -49,7 +49,7 @@
           <div id="author-intro" class="author-bio"></div>
         </section>
 
-        <section class="panel" aria-label="Search quotes on this page or jump to another author">
+        <section id="author-search-panel" class="panel mobile-collapsible-panel" aria-label="Search quotes on this page or jump to another author">
           <h2 class="side-title">Search</h2>
           <div class="search-wrap" style="margin-bottom:8px;">
             <input type="search" id="quote-keyword-search" placeholder="Filter quotes by this author..." autocomplete="off">
@@ -60,7 +60,7 @@
           </div>
         </section>
 
-        <section class="panel" aria-label="Filter quotes by mood and length">
+        <section id="author-filter-panel" class="panel mobile-collapsible-panel" aria-label="Filter quotes by mood and length">
           <div class="section-head" style="margin-bottom:8px;">
             <h2 class="side-title" style="margin:0;">Filter Quotes</h2>
             <span id="filtered-count-label" class="muted-tag"></span>
@@ -86,12 +86,21 @@
         </section>
 
         <section class="panel" id="related-authors-section" hidden>
-          <h2 class="side-title">Related Voices</h2>
+          <h2 class="side-title">Related Authors</h2>
           <div id="related-authors-grid" class="related-sidebar-list"></div>
         </section>
       </aside>
 
       <div class="main-col">
+        <div class="mobile-author-toolbar" aria-label="Mobile author quick bar">
+          <div class="mobile-author-summary">
+            <strong id="mobile-author-title">Author Quotes</strong>
+            <span id="mobile-author-subtitle" class="muted-tag"></span>
+          </div>
+          <button type="button" class="btn-secondary mobile-filter-toggle-btn" id="mobile-filter-toggle" aria-expanded="false" aria-controls="author-search-panel author-filter-panel">
+            &#128269; Search &amp; Filters
+          </button>
+        </div>
         <section aria-label="Author quotes">
           <div id="quotes-feed" class="quotes-feed"></div>
           <div id="quotes-pagination" class="pagination-bar" hidden></div>
@@ -186,7 +195,6 @@
       </div>
     </div>
   </div>
-
   <script src="./tools/data-bundle.js"></script>
   <script src="./assets/js/moods.js"></script>
   <script src="./assets/js/app.js"></script>
